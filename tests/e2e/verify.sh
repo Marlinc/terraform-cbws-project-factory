@@ -33,7 +33,7 @@ check "project is in organization ${organization}" \
 check "project display name is set" \
   jq -e '.displayName == "project-factory e2e"' <<<"$project_json"
 
-for service in iam.cbws.xyz compute.cbws.cloud; do
+for service in iam.cbws.xyz; do
   check "service ${service} is enabled" \
     jq -e --arg s "$service" '.services[] | select(.config.name == $s and .state == "SERVICE_STATE_ENABLED")' <<<"$services_json"
 done
@@ -41,9 +41,9 @@ done
 check "workload service account exists" \
   jq -e --arg e "$workload" '[.. | .email? // empty] | index($e) != null' <<<"$accounts_json"
 
-check "workload service account has exactly the image-user role on the project" \
+check "workload service account has exactly the service-account-user role on the project" \
   jq -e --arg m "serviceAccount:${workload}" \
-  '[.bindings[] | select(.members | index($m)) | .role] == ["services/compute.cbws.cloud/roles/image-user"]' <<<"$policy_json"
+  '[.bindings[] | select(.members | index($m)) | .role] == ["services/iam.cbws.xyz/roles/service-account-user"]' <<<"$policy_json"
 
 check "impersonator can generate tokens for the workload account" \
   jq -e --arg m "$impersonator" \

@@ -32,7 +32,7 @@ variable "github_jwks_json" {
 }
 
 variable "test_ci_oidc" {
-  description = "Also test ci_oidc. Off until sts.cbws.cloud is available to newly created projects."
+  description = "Also test ci_oidc. Needs service-consumer access to sts.cbws.cloud for the account that runs the test."
   type        = bool
   default     = false
 }
@@ -49,12 +49,10 @@ module "project" {
   display_name = "project-factory e2e"
   organization = var.organization
 
-  services = ["compute.cbws.cloud"]
-
   service_accounts = {
     "e2e-workload" = {
       display_name  = "e2e workload"
-      project_roles = ["services/compute.cbws.cloud/roles/image-user"]
+      project_roles = ["services/iam.cbws.xyz/roles/service-account-user"]
       impersonators = [var.impersonator]
     }
   }

@@ -75,9 +75,11 @@ does not manage them yet. The module will add `folder_id` and
 
 ## Known issues
 
-- **STS is not available in new projects yet.** `ci_oidc` needs the
-  `sts.cbws.cloud` service, and a newly created project cannot enable it at
-  the moment. The module enables it for you once it is available.
+- **Some services are in preview.** To enable a service, the account that
+  runs Terraform needs access to that service. Without it, the error is
+  `service <name> could not be found`. At the moment this applies to
+  `compute.cbws.cloud` and to `sts.cbws.cloud`, which `ci_oidc` needs. Ask
+  CBWS support for access.
 - **Destroying a project fails when a dependency service is still enabled.**
   Enabling a service also enables the services it depends on. For example,
   `compute.cbws.cloud` enables `undercloud.cbws.cloud`. Terraform disables only
