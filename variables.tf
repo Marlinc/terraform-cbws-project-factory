@@ -21,7 +21,7 @@ variable "organization" {
 }
 
 variable "services" {
-  description = "Services to enable on the project, by API hostname, for example compute.cbws.cloud. The IAM service is added automatically when the module creates service accounts."
+  description = "Services to enable on the project, by API hostname, for example compute.cbws.cloud. The IAM service is added automatically when the module creates service accounts, and the STS service when ci_oidc is set."
   type        = set(string)
   default     = []
 }
@@ -30,6 +30,12 @@ variable "iam_service" {
   description = "API hostname of the IAM service. Used to enable it and to build IAM role names."
   type        = string
   default     = "iam.cbws.xyz"
+}
+
+variable "sts_service" {
+  description = "API hostname of the STS service, which holds workload identity pools. Enabled when ci_oidc is set."
+  type        = string
+  default     = "sts.cbws.cloud"
 }
 
 variable "group_roles" {

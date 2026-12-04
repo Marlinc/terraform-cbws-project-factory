@@ -1,7 +1,11 @@
 locals {
   create_iam = length(var.service_accounts) > 0 || var.ci_oidc != null
 
-  services = setunion(var.services, local.create_iam ? [var.iam_service] : [])
+  services = setunion(
+    var.services,
+    local.create_iam ? [var.iam_service] : [],
+    var.ci_oidc != null ? [var.sts_service] : [],
+  )
 
   token_role = "services/${var.iam_service}/roles/service-account-token-generate"
 

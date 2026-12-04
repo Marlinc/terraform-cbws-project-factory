@@ -1,0 +1,96 @@
+name: e2e
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    # Pull requests from forks don't get an OIDC token.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT_ID: pf-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+      CBWS_ORG: ${{ vars.CBWS_ORG }}
+      TF_VAR_organization: ${{ vars.CBWS_ORG }}
+      TF_VAR_impersonator: serviceAccount:${{ vars.CBWS_SERVICE_ACCOUNT }}
+      TF_IN_AUTOMATION: "1"
+    defaults:
+      run:
+        working-directory: tests/e2e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.15.3"
+          terraform_wrapper: false
+
+      - uses: Marlinc/cbws-auth-action@81f1f1e46e88155dad88ba4ede3b1c4a2f19eceb # v0.1.0
+        with:
+          workload-identity-provider: ${{ vars.CBWS_PROVIDER }}
+          service-account: ${{ vars.CBWS_SERVICE_ACCOUNT }}
+          project: ${{ vars.CBWS_PROJECT }}
+          install-cli: "true"
+
+      - name: Init
+        run: terraform init -input=false
+
+      - name: Apply
+        run: terraform apply -auto-approve -input=false -var "project_id=${PROJECT_ID}"
+
+      - name: Verify
+        run: ./verify.sh "$PROJECT_ID" "$CBWS_ORG" "$TF_VAR_impersonator"
+
+      - name: Second plan is empty
+        run: terraform plan -detailed-exitcode -input=false -var "project_id=${PROJECT_ID}"
+
+      # The platform enables undercloud.cbws.cloud on every new project, and a
+      # project with an enabled service cannot be deleted. Terraform does not
+      # manage that service, so disable whatever is left before destroying.
+      - name: Disable remaining services
+        if: always()
+        run: |
+          if ! cbws projects get "$PROJECT_ID" >/dev/null 2>&1; then
+            echo "Project ${PROJECT_ID} does not exist, nothing to do."
+            exit 0
+          fi
+          cbws -p "$PROJECT_ID" services list -f json |
+            jq -r '.services[] | select(.state == "SERVICE_STATE_ENABLED") | .config.name' |
+            { grep -vx -e iam.cbws.xyz -e compute.cbws.cloud -e sts.cbws.cloud || true; } |
+            while read -r service; do
+              cbws -p "$PROJECT_ID" services disable "$service"
+            done
+
+      - name: Destroy
+        if: always()
+        run: terraform destroy -auto-approve -input=false -var "project_id=${PROJECT_ID}"
+
+      - name: Project is gone
+        if: always()
+        run: |
+          if cbws projects get "$PROJECT_ID" >/dev/null 2>err.log; then
+            echo "Project ${PROJECT_ID} still exists. Delete it by hand."
+            exit 1
+          fi
+          if ! grep -q NotFound err.log; then
+            echo "Could not confirm that ${PROJECT_ID} is gone:"
+            cat err.log
+            exit 1
+          fi
+          echo "Project ${PROJECT_ID} is deleted."

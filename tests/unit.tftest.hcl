@@ -186,4 +186,9 @@ run "ci_oidc_builds_federated_member_from_project_uuid" {
     condition     = contains(keys(cbws_project_service.this), "iam.cbws.xyz")
     error_message = "ci_oidc must enable the IAM service."
   }
+
+  assert {
+    condition     = contains(keys(cbws_project_service.this), "sts.cbws.cloud")
+    error_message = "ci_oidc must enable the STS service, which holds workload identity pools."
+  }
 }

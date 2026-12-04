@@ -73,14 +73,49 @@ The CBWS platform has folders and billing accounts, but the public provider
 does not manage them yet. The module will add `folder_id` and
 `billing_account_id` inputs when the provider supports them.
 
+## Known issues
+
+- **STS is not available in new projects yet.** `ci_oidc` needs the
+  `sts.cbws.cloud` service, and a newly created project cannot enable it at
+  the moment. The module enables it for you once it is available.
+- **Destroying a project fails while `undercloud.cbws.cloud` is enabled.** The
+  platform enables that service on every new project, and a project with an
+  enabled service cannot be deleted. Disable it before you destroy:
+  `cbws -p <project> services disable undercloud.cbws.cloud`.
+
+## OpenTofu
+
+The provider is on registry.terraform.io, not on registry.opentofu.org. With
+OpenTofu, install it from the CBWS OCI mirror (OpenTofu 1.10 and later) or
+override the source with the full address `registry.terraform.io/cbws/cbws`.
+Refer to the provider documentation for the mirror configuration.
+
 ## Testing
 
-The tests use a mock provider. They need no credentials and create nothing.
+### Unit tests
+
+The unit tests use a mock provider. They need no credentials and create
+nothing.
 
 ```sh
 terraform init
 terraform test
 ```
 
-The `cbws/cbws` provider is published on registry.terraform.io only. OpenTofu
-cannot install it as `cbws/cbws` until it is also on registry.opentofu.org.
+### End-to-end tests
+
+`tests/e2e` creates a real project, checks it with `verify.sh`, checks that a
+second plan is empty, and destroys it. The `e2e` workflow runs it on pushes to
+`main`, on pull requests from this repository, and every week.
+
+The workflow signs in through workload identity federation and impersonates a
+service account. `tests/e2e/setup` holds the one-time setup for that trust.
+The service account also needs `services/projects.cbws.xyz/roles/creator` on
+the test organization. Set these repository variables:
+
+| Variable | Value |
+|---|---|
+| `CBWS_PROVIDER` | Workload identity provider, `projects/<project>/workloadIdentityPools/<pool>/providers/<provider>` |
+| `CBWS_SERVICE_ACCOUNT` | Email of the e2e service account |
+| `CBWS_PROJECT` | Project that holds the service account |
+| `CBWS_ORG` | UUID of the organization to create test projects in |
