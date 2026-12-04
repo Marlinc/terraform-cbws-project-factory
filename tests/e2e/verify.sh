@@ -49,6 +49,26 @@ check "impersonator can generate tokens for the workload account" \
   jq -e --arg m "$impersonator" \
   '.bindings[] | select(.role == "services/iam.cbws.xyz/roles/service-account-token-generate") | .members | index($m) != null' <<<"$sa_policy_json"
 
+# The checks above read configuration. The checks below use it: they act as
+# the workload account through the impersonation grant. The caller must be the
+# impersonator passed to this script. The token is never printed.
+token=$(cbws iam service-accounts generate-access-token "$workload" 2>/dev/null || true)
+check "impersonator can mint a token for the workload account" test -n "$token"
+
+workload_id=$(jq -r --arg e "$workload" '.[] | select(.email == $e) | .uniqueId' <<<"$accounts_json")
+token_sub=$(cut -d. -f2 <<<"$token" | tr '_-' '/+' | base64 -d 2>/dev/null | jq -r '.sub' 2>/dev/null || true)
+check "the token acts as the workload account" test -n "$workload_id" -a "$token_sub" = "$workload_id"
+
+# The workload account holds no role that grants projects.cbws.xyz/Project/get,
+# so reading the project must fail with PermissionDenied (gRPC code 7). Any
+# other result proves nothing.
+denied() {
+  local body
+  body=$(curl -s -H "Authorization: Bearer ${token}" "https://projects.cbws.cloud/v1alpha1/projects/${project}")
+  jq -e '.code == 7 and (.message | contains("Project/get denied"))' <<<"$body"
+}
+check "the workload account cannot read the project" denied
+
 if [ "$failures" -gt 0 ]; then
   echo "${failures} check(s) failed"
   exit 1
