@@ -78,9 +78,11 @@ does not manage them yet. The module will add `folder_id` and
 - **STS is not available in new projects yet.** `ci_oidc` needs the
   `sts.cbws.cloud` service, and a newly created project cannot enable it at
   the moment. The module enables it for you once it is available.
-- **Destroying a project fails while `undercloud.cbws.cloud` is enabled.** The
-  platform enables that service on every new project, and a project with an
-  enabled service cannot be deleted. Disable it before you destroy:
+- **Destroying a project fails when a dependency service is still enabled.**
+  Enabling a service also enables the services it depends on. For example,
+  `compute.cbws.cloud` enables `undercloud.cbws.cloud`. Terraform disables only
+  the services it enabled, and a project with an enabled service cannot be
+  deleted. Disable the remaining services before you destroy, for example:
   `cbws -p <project> services disable undercloud.cbws.cloud`.
 
 ## OpenTofu

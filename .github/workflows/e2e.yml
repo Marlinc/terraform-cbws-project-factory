@@ -60,9 +60,10 @@ jobs:
       - name: Second plan is empty
         run: terraform plan -detailed-exitcode -input=false -var "project_id=${PROJECT_ID}"
 
-      # The platform enables undercloud.cbws.cloud on every new project, and a
-      # project with an enabled service cannot be deleted. Terraform does not
-      # manage that service, so disable whatever is left before destroying.
+      # Enabling compute.cbws.cloud also enables its dependency
+      # undercloud.cbws.cloud. Terraform does not manage dependencies, and a
+      # project with an enabled service cannot be deleted, so disable whatever
+      # Terraform does not manage before destroying.
       - name: Disable remaining services
         if: always()
         run: |
