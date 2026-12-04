@@ -82,16 +82,21 @@ jobs:
         if: always()
         run: terraform destroy -auto-approve -input=false -var "project_id=${PROJECT_ID}"
 
+      # A deleted project returns PermissionDenied rather than NotFound to an
+      # account without access to the organization, so the API cannot confirm
+      # deletion. Require an empty state, and fail if the project is still
+      # readable.
       - name: Project is gone
         if: always()
         run: |
-          if cbws projects get "$PROJECT_ID" >/dev/null 2>err.log; then
+          remaining=$(terraform state list)
+          if [ -n "$remaining" ]; then
+            echo "Resources still in state after destroy:"
+            echo "$remaining"
+            exit 1
+          fi
+          if cbws projects get "$PROJECT_ID" >/dev/null 2>&1; then
             echo "Project ${PROJECT_ID} still exists. Delete it by hand."
             exit 1
           fi
-          if ! grep -q NotFound err.log; then
-            echo "Could not confirm that ${PROJECT_ID} is gone:"
-            cat err.log
-            exit 1
-          fi
-          echo "Project ${PROJECT_ID} is deleted."
+          echo "State is empty and ${PROJECT_ID} is not readable."
