@@ -1,0 +1,102 @@
+# Input validation tests. Each run must fail on the named check.
+
+mock_provider "cbws" {}
+
+variables {
+  project_id = "test-project"
+}
+
+run "rejects_invalid_project_id" {
+  command = plan
+
+  variables {
+    project_id = "Bad_Project"
+  }
+
+  expect_failures = [var.project_id]
+}
+
+run "rejects_too_long_project_id" {
+  command = plan
+
+  variables {
+    project_id = "a-project-name-that-is-far-too-long"
+  }
+
+  expect_failures = [var.project_id]
+}
+
+run "rejects_short_service_account_id" {
+  command = plan
+
+  variables {
+    service_accounts = { "ci" = {} }
+  }
+
+  expect_failures = [var.service_accounts]
+}
+
+run "rejects_group_key_with_prefix" {
+  command = plan
+
+  variables {
+    group_roles = { "group:platform@example.com" = ["roles/owner"] }
+  }
+
+  expect_failures = [var.group_roles]
+}
+
+run "rejects_ci_provider_without_attribute_condition" {
+  command = plan
+
+  variables {
+    service_accounts = { "deployer" = {} }
+    ci_oidc = {
+      providers = {
+        gitlab = {
+          issuer_uri          = "https://gitlab.com"
+          jwks_json           = "{\"keys\":[]}"
+          attribute_condition = " "
+          service_account     = "deployer"
+          subjects            = ["project_path:group/infra:ref_type:branch:ref:main"]
+        }
+      }
+    }
+  }
+
+  expect_failures = [var.ci_oidc]
+}
+
+run "rejects_ci_provider_with_unknown_service_account" {
+  command = plan
+
+  variables {
+    ci_oidc = {
+      providers = {
+        gitlab = {
+          issuer_uri          = "https://gitlab.com"
+          jwks_json           = "{\"keys\":[]}"
+          attribute_condition = "assertion.project_path == 'group/infra'"
+          service_account     = "does-not-exist"
+          subjects            = ["project_path:group/infra:ref_type:branch:ref:main"]
+        }
+      }
+    }
+  }
+
+  expect_failures = [cbws_sts_workload_identity_pool_provider.this["gitlab"]]
+}
+
+run "rejects_network_access_with_unknown_service_account" {
+  command = plan
+
+  variables {
+    network_access = [{
+      project            = "network-hub"
+      private_network_id = "backend"
+      service_accounts   = ["does-not-exist"]
+    }]
+  }
+
+  expect_failures = [cbws_vpc_private_network_iam_member.this["network-hub/default/backend services/vpc.cbws.cloud/roles/shared-network-user does-not-exist"]]
+}

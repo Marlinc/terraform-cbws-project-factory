@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The cbws provider is published on registry.terraform.io only, so the
+      # tests run with Terraform. Switch to OpenTofu once the provider is on
+      # registry.opentofu.org.
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.15.3"
+
+      - name: Check formatting
+        run: terraform fmt -recursive -check
+
+      - name: Validate module
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+      - name: Validate examples
+        run: |
+          for dir in examples/*/; do
+            echo "::group::$dir"
+            terraform -chdir="$dir" init -backend=false -input=false
+            terraform -chdir="$dir" validate
+            echo "::endgroup::"
+          done
+
+      - name: Unit and validation tests
+        run: terraform test
