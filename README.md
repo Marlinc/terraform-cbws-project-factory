@@ -98,6 +98,14 @@ later.
   the services it enabled, and a project with an enabled service cannot be
   deleted. Disable the remaining services before you destroy, for example:
   `cbws -p <project> services disable undercloud.cbws.cloud`.
+- **Destroying a project with `billing_account` set can fail.** The role
+  `services/billing.cbws.cloud/roles/info-editor` can set the billing account of
+  a project, but it cannot remove it. Deleting the project removes its billing
+  info. Before you destroy the whole project, remove the billing info from the
+  state:
+  `terraform state rm 'module.<name>.cbws_project_billing_info.this[0]'`.
+  To remove only `billing_account` and keep the project, you need an account
+  that can delete billing info.
 
 ## OpenTofu
 

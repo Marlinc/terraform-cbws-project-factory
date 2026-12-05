@@ -83,6 +83,20 @@ jobs:
               cbws -p "$PROJECT_ID" services disable "$service"
             done
 
+      # Workaround: services/billing.cbws.cloud/roles/info-editor can set a
+      # project's billing info but not delete it (BillingInfo.delete), so
+      # destroy fails on it. Deleting the project removes its billing info, so
+      # drop it from state and let the project deletion take it along. Remove
+      # this step once the role can delete billing info.
+      - name: Forget billing info before destroy
+        if: always()
+        run: |
+          if terraform state list 2>/dev/null | grep -qx 'module.project.cbws_project_billing_info.this\[0\]'; then
+            terraform state rm 'module.project.cbws_project_billing_info.this[0]'
+          else
+            echo "No billing info in state, nothing to do."
+          fi
+
       - name: Destroy
         if: always()
         run: terraform destroy -auto-approve -input=false -var "project_id=${PROJECT_ID}"
