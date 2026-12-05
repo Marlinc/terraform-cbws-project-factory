@@ -64,8 +64,10 @@ provider. The document contains no secret. Put it in the CI repository and set
 `/tmp/cbws-id-token`. Refer to the provider guide "Running the provider with
 workload identity" for the GitLab job configuration.
 
-The provider does not get the JWKS from the issuer. Update `jwks_json` when the
-issuer changes its signing keys.
+The provider gets the signing keys from the issuer, so key rotation needs no
+action. Set `jwks_json` only for an issuer whose keys cannot be fetched, for
+example a Kubernetes cluster with a private API server. You must then keep
+those keys current yourself. This needs provider version 1.21 or later.
 
 ## Not yet supported
 

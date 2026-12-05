@@ -103,14 +103,16 @@ variable "ci_oidc" {
 
     attribute_condition is required: without it, every token the issuer signs is accepted,
     which for a shared issuer such as gitlab.com means every project on it.
-    The JWKS is not discovered from the issuer. Update jwks_json when the issuer rotates keys.
+    Signing keys are discovered from issuer_uri, so they follow key rotation. Set jwks_json
+    only for an issuer whose keys cannot be fetched, such as a private Kubernetes API server.
+    Stored keys are not discovered, so keep them current yourself.
   EOT
   type = object({
     pool_id      = optional(string, "ci")
     display_name = optional(string, "CI pipelines")
     providers = map(object({
       issuer_uri          = string
-      jwks_json           = string
+      jwks_json           = optional(string)
       attribute_condition = string
       allowed_audiences   = optional(set(string))
       subject_mapping     = optional(string, "assertion.sub")
