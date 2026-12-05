@@ -12,11 +12,6 @@ terraform {
 
 provider "cbws" {}
 
-variable "gitlab_jwks_json" {
-  description = "The GitLab instance's JWKS, from https://<gitlab>/oauth/discovery/keys. Update it when GitLab rotates its keys."
-  type        = string
-}
-
 locals {
   gitlab_project = "my-group/infrastructure"
 }
@@ -43,7 +38,6 @@ module "project" {
     providers = {
       gitlab = {
         issuer_uri = "https://gitlab.example.com"
-        jwks_json  = var.gitlab_jwks_json
         attributes = {
           project_path = "assertion.project_path"
           ref          = "assertion.ref"

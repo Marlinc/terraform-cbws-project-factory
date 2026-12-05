@@ -155,13 +155,17 @@ run "ci_oidc_builds_federated_member_from_project_uuid" {
       providers = {
         gitlab = {
           issuer_uri          = "https://gitlab.example.com"
-          jwks_json           = "{\"keys\":[]}"
           attribute_condition = "assertion.project_path == 'group/infra' && assertion.ref_protected == 'true'"
           service_account     = "deployer"
           subjects            = ["project_path:group/infra:ref_type:branch:ref:main"]
         }
       }
     }
+  }
+
+  assert {
+    condition     = cbws_sts_workload_identity_pool_provider.this["gitlab"].jwks_json == null
+    error_message = "Without jwks_json, the provider must be left to discover keys from the issuer."
   }
 
   assert {

@@ -7,7 +7,7 @@ terraform {
   required_providers {
     cbws = {
       source  = "cbws/cbws"
-      version = ">= 1.20, < 2.0"
+      version = ">= 1.21, < 2.0"
     }
   }
 }
@@ -23,12 +23,6 @@ variable "organization" {
   description = "Organization to create the test project in. Defaults to CBWS_ORG."
   type        = string
   default     = null
-}
-
-variable "github_jwks_json" {
-  description = "GitHub Actions JWKS, from https://token.actions.githubusercontent.com/.well-known/jwks. Only used when test_ci_oidc is true."
-  type        = string
-  default     = "{\"keys\":[]}"
 }
 
 variable "test_ci_oidc" {
@@ -61,7 +55,6 @@ module "project" {
     providers = {
       github = {
         issuer_uri = "https://token.actions.githubusercontent.com"
-        jwks_json  = var.github_jwks_json
         attributes = {
           repository = "assertion.repository"
         }
