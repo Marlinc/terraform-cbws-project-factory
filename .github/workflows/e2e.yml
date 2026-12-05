@@ -29,6 +29,9 @@ jobs:
       CBWS_ORG: ${{ vars.CBWS_ORG }}
       TF_VAR_organization: ${{ vars.CBWS_ORG }}
       TF_VAR_impersonator: serviceAccount:${{ vars.CBWS_SERVICE_ACCOUNT }}
+      # Optional folder for the test projects, "folders/<uuid>". Empty uses the organization.
+      TF_VAR_parent: ${{ vars.CBWS_E2E_PARENT }}
+      E2E_PARENT: ${{ vars.CBWS_E2E_PARENT }}
       TF_IN_AUTOMATION: "1"
     defaults:
       run:

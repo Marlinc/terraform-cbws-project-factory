@@ -52,6 +52,7 @@ resource "cbws_project" "this" {
   project      = var.project_id
   display_name = coalesce(var.display_name, var.project_id)
   organization = var.organization
+  parent       = var.parent
 }
 
 resource "cbws_project_service" "this" {

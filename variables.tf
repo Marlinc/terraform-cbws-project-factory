@@ -20,6 +20,21 @@ variable "organization" {
   default     = null
 }
 
+variable "parent" {
+  description = <<-EOT
+    Direct parent of the project: "organizations/<uuid>" or "folders/<uuid>".
+    Defaults to the organization. A folder must be in the same organization.
+    Changing it moves the project; it is not recreated.
+  EOT
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.parent == null ? true : can(regex("^(organizations|folders)/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", var.parent))
+    error_message = "parent must be \"organizations/<uuid>\" or \"folders/<uuid>\"."
+  }
+}
+
 variable "services" {
   description = "Services to enable on the project, by API hostname, for example compute.cbws.cloud. The IAM service is added automatically when the module creates service accounts, and the STS service when ci_oidc is set."
   type        = set(string)

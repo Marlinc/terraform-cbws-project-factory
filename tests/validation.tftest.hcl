@@ -36,6 +36,16 @@ run "rejects_short_service_account_id" {
   expect_failures = [var.service_accounts]
 }
 
+run "rejects_malformed_parent" {
+  command = plan
+
+  variables {
+    parent = "folders/e2e"
+  }
+
+  expect_failures = [var.parent]
+}
+
 run "rejects_group_key_with_prefix" {
   command = plan
 

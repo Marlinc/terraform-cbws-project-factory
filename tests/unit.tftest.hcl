@@ -57,6 +57,25 @@ run "minimal_project_creates_only_the_project" {
   }
 }
 
+run "project_is_placed_in_folder" {
+  command = apply
+
+  variables {
+    organization = "00000000-0000-0000-0000-0000000000aa"
+    parent       = "folders/00000000-0000-0000-0000-0000000000bb"
+  }
+
+  assert {
+    condition     = cbws_project.this.parent == "folders/00000000-0000-0000-0000-0000000000bb"
+    error_message = "parent must be passed through to the project."
+  }
+
+  assert {
+    condition     = cbws_project.this.organization == "00000000-0000-0000-0000-0000000000aa"
+    error_message = "organization must still be passed through when parent is a folder."
+  }
+}
+
 run "service_accounts_enable_iam_and_start_without_roles" {
   command = apply
 
