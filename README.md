@@ -109,10 +109,13 @@ later.
 
 ## OpenTofu
 
-The provider is on registry.terraform.io, not on registry.opentofu.org. With
-OpenTofu, install it from the CBWS OCI mirror (OpenTofu 1.10 and later) or
-override the source with the full address `registry.terraform.io/cbws/cbws`.
-Refer to the provider documentation for the mirror configuration.
+The module works with OpenTofu. The provider is on registry.terraform.io, not
+on registry.opentofu.org, so the module declares the full address
+`registry.terraform.io/cbws/cbws`. Use the same address in your own
+configuration. In Terraform, it is the same provider as `cbws/cbws`.
+
+The CBWS OCI mirror does not work with OpenTofu 1.11 without credentials. The
+registry refuses the token request that OpenTofu sends first.
 
 ## Testing
 

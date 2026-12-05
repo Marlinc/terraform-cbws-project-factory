@@ -14,9 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The cbws provider is published on registry.terraform.io only, so the
-      # tests run with Terraform. Switch to OpenTofu once the provider is on
-      # registry.opentofu.org.
+      # The module is tested with both Terraform (this job) and OpenTofu (the
+      # opentofu job).
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: "1.15.3"
@@ -40,3 +39,21 @@ jobs:
 
       - name: Unit and validation tests
         run: terraform test
+
+  opentofu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: "1.11.14"
+          tofu_wrapper: false
+
+      - name: Validate module
+        run: |
+          tofu init -backend=false -input=false
+          tofu validate
+
+      - name: Unit and validation tests
+        run: tofu test
