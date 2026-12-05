@@ -30,6 +30,10 @@ sa_policy_json=$(cbws -p "$project" iam service-accounts get-iam-policy e2e-work
 check "project is in organization ${organization}" \
   jq -e --arg o "organizations/${organization}" '.organization == $o' <<<"$project_json"
 
+expected_parent=${E2E_PARENT:-organizations/${organization}}
+check "project parent is ${expected_parent}" \
+  jq -e --arg p "$expected_parent" '.parent == $p' <<<"$project_json"
+
 check "project display name is set" \
   jq -e '.displayName == "project-factory e2e"' <<<"$project_json"
 

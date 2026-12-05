@@ -6,7 +6,7 @@ adapted to CBWS.
 
 ## What it does
 
-1. Creates the project.
+1. Creates the project, optionally in a folder (`parent`).
 2. Enables the services that you list. The module adds the IAM service when it
    creates service accounts or CI access.
 3. Gives project roles to groups. People get access through groups, not as
@@ -71,9 +71,13 @@ those keys current yourself. This needs provider version 1.21 or later.
 
 ## Not yet supported
 
-The CBWS platform has folders and billing accounts, but the public provider
-does not manage them yet. The module will add `folder_id` and
-`billing_account_id` inputs when the provider supports them.
+The CBWS platform has billing accounts, but the public provider does not
+manage them yet. The module will add a billing account input when the provider
+supports it.
+
+Folders need provider version 1.22 or later. The module places a project in a
+folder, but it does not create folders. Create them with `cbws_folder` in the
+configuration that calls the module.
 
 ## Known issues
 
@@ -125,3 +129,4 @@ the test organization. Set these repository variables:
 | `CBWS_SERVICE_ACCOUNT` | Email of the e2e service account |
 | `CBWS_PROJECT` | Project that holds the service account |
 | `CBWS_ORG` | UUID of the organization to create test projects in |
+| `CBWS_E2E_PARENT` | Optional. Folder for the test projects, `folders/<uuid>`. Empty creates them in the organization. |

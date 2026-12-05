@@ -7,7 +7,7 @@ terraform {
   required_providers {
     cbws = {
       source  = "cbws/cbws"
-      version = ">= 1.21, < 2.0"
+      version = ">= 1.22, < 2.0"
     }
   }
 }
@@ -23,6 +23,12 @@ variable "organization" {
   description = "Organization to create the test project in. Defaults to CBWS_ORG."
   type        = string
   default     = null
+}
+
+variable "parent" {
+  description = "Folder to create the test project in, \"folders/<uuid>\". Empty creates it in the organization."
+  type        = string
+  default     = ""
 }
 
 variable "test_ci_oidc" {
@@ -42,6 +48,7 @@ module "project" {
   project_id   = var.project_id
   display_name = "project-factory e2e"
   organization = var.organization
+  parent       = var.parent == "" ? null : var.parent
 
   service_accounts = {
     "e2e-workload" = {

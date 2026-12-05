@@ -39,6 +39,14 @@ locals {
     }
   ]...)
 
+  # Provider 1.22 creates a project in `organization` (or the provider's
+  # default) and only honours `parent` when it names a folder. The precondition
+  # on cbws_project therefore requires `organization` to match an organization
+  # parent. Deriving `organization` from `parent` instead would let a
+  # parent-only edit change `organization`, which forces replacement of the
+  # project.
+  parent_organization = var.parent != null && startswith(coalesce(var.parent, "-"), "organizations/") ? trimprefix(var.parent, "organizations/") : null
+
   ci_providers = var.ci_oidc == null ? {} : var.ci_oidc.providers
 
   federated_bindings = merge([
@@ -52,6 +60,14 @@ resource "cbws_project" "this" {
   project      = var.project_id
   display_name = coalesce(var.display_name, var.project_id)
   organization = var.organization
+  parent       = var.parent
+
+  lifecycle {
+    precondition {
+      condition     = local.parent_organization == null || local.parent_organization == var.organization
+      error_message = "parent names organization ${coalesce(local.parent_organization, "-")}, so organization must be set to the same UUID (it is ${coalesce(var.organization, "unset")}). The provider creates the project in organization, and a project cannot change organization."
+    }
+  }
 }
 
 resource "cbws_project_service" "this" {
