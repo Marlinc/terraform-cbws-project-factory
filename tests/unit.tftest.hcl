@@ -76,16 +76,17 @@ run "project_is_placed_in_folder" {
   }
 }
 
-run "organization_parent_sets_the_organization" {
+run "organization_parent_with_matching_organization" {
   command = apply
 
   variables {
-    parent = "organizations/00000000-0000-0000-0000-0000000000cc"
+    organization = "00000000-0000-0000-0000-0000000000cc"
+    parent       = "organizations/00000000-0000-0000-0000-0000000000cc"
   }
 
   assert {
-    condition     = cbws_project.this.organization == "00000000-0000-0000-0000-0000000000cc"
-    error_message = "An organization parent must be passed as organization, or the provider creates the project in its default organization."
+    condition     = cbws_project.this.organization == "00000000-0000-0000-0000-0000000000cc" && cbws_project.this.parent == "organizations/00000000-0000-0000-0000-0000000000cc"
+    error_message = "organization and an organization parent must both be passed through unchanged."
   }
 }
 

@@ -57,6 +57,19 @@ run "rejects_parent_in_other_organization" {
   expect_failures = [cbws_project.this]
 }
 
+# Without organization, the provider would create the project in its default
+# organization, and deriving organization from parent would let a parent-only
+# edit replace the project. Both are prevented by requiring organization.
+run "rejects_organization_parent_without_organization" {
+  command = plan
+
+  variables {
+    parent = "organizations/00000000-0000-0000-0000-0000000000bb"
+  }
+
+  expect_failures = [cbws_project.this]
+}
+
 run "accepts_parent_matching_organization" {
   command = plan
 

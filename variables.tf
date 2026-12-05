@@ -24,7 +24,8 @@ variable "parent" {
   description = <<-EOT
     Direct parent of the project: "organizations/<uuid>" or "folders/<uuid>".
     Defaults to the organization. A folder must be in the same organization.
-    Changing it moves the project; it is not recreated.
+    For "organizations/<uuid>", also set organization to the same UUID.
+    Changing it moves the project within its organization; it is not recreated.
   EOT
   type        = string
   default     = null
