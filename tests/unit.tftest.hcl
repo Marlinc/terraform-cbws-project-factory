@@ -90,6 +90,34 @@ run "organization_parent_with_matching_organization" {
   }
 }
 
+run "billing_is_inherited_by_default" {
+  command = apply
+
+  assert {
+    condition     = length(cbws_project_billing_info.this) == 0 && output.billing_account == null
+    error_message = "Without billing_account, the project must inherit billing and the module must not set it."
+  }
+}
+
+run "billing_account_is_set_on_the_project" {
+  command = apply
+
+  variables {
+    organization    = "00000000-0000-0000-0000-0000000000aa"
+    billing_account = "organizations/00000000-0000-0000-0000-0000000000aa/billingAccounts/00000000-0000-0000-0000-0000000000dd"
+  }
+
+  assert {
+    condition     = cbws_project_billing_info.this[0].project == "test-project"
+    error_message = "Billing info must target the module's project."
+  }
+
+  assert {
+    condition     = output.billing_account == "organizations/00000000-0000-0000-0000-0000000000aa/billingAccounts/00000000-0000-0000-0000-0000000000dd"
+    error_message = "The billing_account output must report the account that was set."
+  }
+}
+
 run "service_accounts_enable_iam_and_start_without_roles" {
   command = apply
 

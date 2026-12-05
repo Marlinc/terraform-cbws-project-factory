@@ -79,6 +79,27 @@ run "accepts_parent_matching_organization" {
   }
 }
 
+run "rejects_malformed_billing_account" {
+  command = plan
+
+  variables {
+    billing_account = "billingAccounts/00000000-0000-0000-0000-0000000000dd"
+  }
+
+  expect_failures = [var.billing_account]
+}
+
+run "rejects_billing_account_of_other_organization" {
+  command = plan
+
+  variables {
+    organization    = "00000000-0000-0000-0000-0000000000aa"
+    billing_account = "organizations/00000000-0000-0000-0000-0000000000bb/billingAccounts/00000000-0000-0000-0000-0000000000dd"
+  }
+
+  expect_failures = [cbws_project_billing_info.this[0]]
+}
+
 run "rejects_group_key_with_prefix" {
   command = plan
 

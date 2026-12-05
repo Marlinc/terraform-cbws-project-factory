@@ -36,6 +36,22 @@ variable "parent" {
   }
 }
 
+variable "billing_account" {
+  description = <<-EOT
+    Billing account to bill the project against, by full resource name:
+    "organizations/<uuid>/billingAccounts/<uuid>", for example cbws_billing_account.x.name.
+    It must belong to the organization of the project. Leave unset to inherit the account
+    of the nearest folder that has one, or else of the organization.
+  EOT
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.billing_account == null ? true : can(regex("^organizations/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/billingAccounts/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", var.billing_account))
+    error_message = "billing_account must be \"organizations/<uuid>/billingAccounts/<uuid>\"."
+  }
+}
+
 variable "services" {
   description = "Services to enable on the project, by API hostname, for example compute.cbws.cloud. The IAM service is added automatically when the module creates service accounts, and the STS service when ci_oidc is set."
   type        = set(string)
