@@ -39,6 +39,13 @@ locals {
     }
   ]...)
 
+  # Provider 1.22 creates a project in `organization` (or the provider's
+  # default) and only honours `parent` when it names a folder. When `parent`
+  # names an organization, pass that organization explicitly so the project is
+  # created where `parent` says.
+  parent_organization = var.parent != null && startswith(coalesce(var.parent, "-"), "organizations/") ? trimprefix(var.parent, "organizations/") : null
+  organization        = var.organization != null ? var.organization : local.parent_organization
+
   ci_providers = var.ci_oidc == null ? {} : var.ci_oidc.providers
 
   federated_bindings = merge([
@@ -51,8 +58,15 @@ locals {
 resource "cbws_project" "this" {
   project      = var.project_id
   display_name = coalesce(var.display_name, var.project_id)
-  organization = var.organization
+  organization = local.organization
   parent       = var.parent
+
+  lifecycle {
+    precondition {
+      condition     = local.parent_organization == null || var.organization == null || local.parent_organization == var.organization
+      error_message = "parent names organization ${coalesce(local.parent_organization, "-")}, but organization is ${coalesce(var.organization, "-")}. A project cannot change organization, so they must match."
+    }
+  }
 }
 
 resource "cbws_project_service" "this" {

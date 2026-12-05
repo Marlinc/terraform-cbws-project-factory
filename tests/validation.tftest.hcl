@@ -46,6 +46,26 @@ run "rejects_malformed_parent" {
   expect_failures = [var.parent]
 }
 
+run "rejects_parent_in_other_organization" {
+  command = plan
+
+  variables {
+    organization = "00000000-0000-0000-0000-0000000000aa"
+    parent       = "organizations/00000000-0000-0000-0000-0000000000bb"
+  }
+
+  expect_failures = [cbws_project.this]
+}
+
+run "accepts_parent_matching_organization" {
+  command = plan
+
+  variables {
+    organization = "00000000-0000-0000-0000-0000000000aa"
+    parent       = "organizations/00000000-0000-0000-0000-0000000000aa"
+  }
+}
+
 run "rejects_group_key_with_prefix" {
   command = plan
 
