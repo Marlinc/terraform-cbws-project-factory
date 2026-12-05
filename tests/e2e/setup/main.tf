@@ -1,17 +1,18 @@
 # One-time setup for the e2e workflow. Apply it by hand with an account that
-# administers the playground project.
+# administers the playground project and the test organization.
 #
 # It lets GitHub Actions runs of this repository impersonate the e2e service
 # account through the existing "ci" pool and "github" provider in playground.
-# The account also needs services/projects.cbws.xyz/roles/creator on the
-# organization the tests create projects in. Organization IAM cannot be set
-# from Terraform yet, so grant that role in the panel.
+# It also creates the E2E folder that the test projects are created in, and
+# grants the e2e account only the roles it needs on that folder: creating
+# projects and setting their billing account. Set the CBWS_E2E_PARENT
+# repository variable to the folder output.
 
 terraform {
   required_providers {
     cbws = {
       source  = "cbws/cbws"
-      version = ">= 1.20, < 2.0"
+      version = ">= 1.24, < 2.0"
     }
   }
 }
@@ -21,12 +22,20 @@ provider "cbws" {
 }
 
 locals {
+  # Organization the test projects are created in.
+  organization = "908e6132-1eb9-11ea-939b-9c81b2f6bed2"
+
   # Immutable GitHub subject format: owner@owner-id/repo@repo-id.
   repository = "Marlinc@1240253/terraform-cbws-project-factory@1484070694"
 
   subjects = [
     "repo:${local.repository}:ref:refs/heads/main",
     "repo:${local.repository}:pull_request",
+  ]
+
+  folder_roles = [
+    "services/projects.cbws.xyz/roles/creator",
+    "services/billing.cbws.cloud/roles/info-editor",
   ]
 }
 
@@ -47,6 +56,24 @@ resource "cbws_service_account_iam_member" "github" {
   member             = "federated:sts.cbws.cloud/projects/${data.cbws_project.playground.unique_id}/workloadIdentityPools/ci/subject/${each.value}"
 }
 
+resource "cbws_folder" "e2e" {
+  display_name = "E2E"
+  parent       = "organizations/${local.organization}"
+}
+
+resource "cbws_folder_iam_member" "e2e" {
+  for_each = toset(local.folder_roles)
+
+  folder = cbws_folder.e2e.name
+  role   = each.value
+  member = "serviceAccount:${cbws_service_account.e2e.email}"
+}
+
 output "service_account" {
   value = cbws_service_account.e2e.email
+}
+
+output "folder" {
+  description = "Value for the CBWS_E2E_PARENT repository variable."
+  value       = cbws_folder.e2e.name
 }
