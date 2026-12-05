@@ -70,6 +70,22 @@ resource "cbws_project" "this" {
   }
 }
 
+# Without billing_account, the project inherits the account of its nearest
+# folder that has one, or else of its organization.
+resource "cbws_project_billing_info" "this" {
+  count = var.billing_account == null ? 0 : 1
+
+  project         = cbws_project.this.project
+  billing_account = var.billing_account
+
+  lifecycle {
+    precondition {
+      condition     = var.organization == null || startswith(coalesce(var.billing_account, "-"), "organizations/${coalesce(var.organization, "-")}/")
+      error_message = "billing_account must belong to organization ${coalesce(var.organization, "-")}, the organization of the project."
+    }
+  }
+}
+
 resource "cbws_project_service" "this" {
   for_each = local.services
 

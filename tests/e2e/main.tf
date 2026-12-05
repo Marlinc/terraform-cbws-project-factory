@@ -7,7 +7,7 @@ terraform {
   required_providers {
     cbws = {
       source  = "cbws/cbws"
-      version = ">= 1.22, < 2.0"
+      version = ">= 1.23, < 2.0"
     }
   }
 }
@@ -31,6 +31,12 @@ variable "parent" {
   default     = ""
 }
 
+variable "billing_account" {
+  description = "Billing account for the test project, \"organizations/<uuid>/billingAccounts/<uuid>\". Empty inherits billing."
+  type        = string
+  default     = ""
+}
+
 variable "test_ci_oidc" {
   description = "Also test ci_oidc. Needs service-consumer access to sts.cbws.cloud for the account that runs the test."
   type        = bool
@@ -49,6 +55,8 @@ module "project" {
   display_name = "project-factory e2e"
   organization = var.organization
   parent       = var.parent == "" ? null : var.parent
+
+  billing_account = var.billing_account == "" ? null : var.billing_account
 
   service_accounts = {
     "e2e-workload" = {

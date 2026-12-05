@@ -32,6 +32,8 @@ jobs:
       # Optional folder for the test projects, "folders/<uuid>". Empty uses the organization.
       TF_VAR_parent: ${{ vars.CBWS_E2E_PARENT }}
       E2E_PARENT: ${{ vars.CBWS_E2E_PARENT }}
+      # Optional billing account for the test projects. Empty inherits billing.
+      TF_VAR_billing_account: ${{ vars.CBWS_E2E_BILLING_ACCOUNT }}
       TF_IN_AUTOMATION: "1"
     defaults:
       run:

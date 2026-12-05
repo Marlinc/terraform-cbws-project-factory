@@ -6,7 +6,8 @@ adapted to CBWS.
 
 ## What it does
 
-1. Creates the project, optionally in a folder (`parent`).
+1. Creates the project, optionally in a folder (`parent`) and with its own
+   billing account (`billing_account`).
 2. Enables the services that you list. The module adds the IAM service when it
    creates service accounts or CI access.
 3. Gives project roles to groups. People get access through groups, not as
@@ -69,15 +70,20 @@ action. Set `jwks_json` only for an issuer whose keys cannot be fetched, for
 example a Kubernetes cluster with a private API server. You must then keep
 those keys current yourself. This needs provider version 1.21 or later.
 
-## Not yet supported
+## Folders and billing
 
-The CBWS platform has billing accounts, but the public provider does not
-manage them yet. The module will add a billing account input when the provider
-supports it.
+The module places a project in a folder with `parent`, but it does not create
+folders. Create them with `cbws_folder` in the configuration that calls the
+module.
 
-Folders need provider version 1.22 or later. The module places a project in a
-folder, but it does not create folders. Create them with `cbws_folder` in the
-configuration that calls the module.
+A project without its own billing account is billed against the account of
+its nearest folder that has one, or else of its organization. Set the billing
+account once on a folder with `cbws_folder_billing_info`, and set
+`billing_account` on the module only for a project that must be billed
+differently. The account must belong to the organization of the project.
+
+Folders need provider version 1.22 or later. Billing accounts need 1.23 or
+later.
 
 ## Known issues
 
@@ -130,3 +136,4 @@ the test organization. Set these repository variables:
 | `CBWS_PROJECT` | Project that holds the service account |
 | `CBWS_ORG` | UUID of the organization to create test projects in |
 | `CBWS_E2E_PARENT` | Optional. Folder for the test projects, `folders/<uuid>`. Empty creates them in the organization. |
+| `CBWS_E2E_BILLING_ACCOUNT` | Optional. Billing account for the test projects, `organizations/<uuid>/billingAccounts/<uuid>`. Empty inherits billing. |

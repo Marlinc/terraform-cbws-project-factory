@@ -4,7 +4,7 @@ terraform {
   required_providers {
     cbws = {
       source  = "cbws/cbws"
-      version = ">= 1.22, < 2.0"
+      version = ">= 1.23, < 2.0"
     }
   }
 }
